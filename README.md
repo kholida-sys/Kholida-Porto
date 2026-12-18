@@ -1,23 +1,20 @@
-# Ms. Kholida - Interactive Portfolio
+# Ms. Kholida - Portfolio 2026/2027
 
-Website HTML/CSS/JavaScript statis. Tidak perlu npm, framework, atau build.
+Website statis HTML/CSS/JavaScript. Tidak perlu npm atau framework.
 
-## Deploy ke Vercel
-1. Ekstrak ZIP. Pastikan `index.html`, `style.css`, `script.js`, halaman HTML lainnya dan folder `assets/` berada di root repository GitHub (bukan di subfolder tambahan).
-2. Replace file lama dan commit/push. Contoh dari folder repo: `git add .`, `git commit -m "Make portfolio interactive"`, `git push`.
-3. Di Vercel, import repo GitHub (atau gunakan project yang telah terhubung). Framework Preset: Other; Build Command kosong; Output Directory default/root; Install Command kosong/default.
-4. Deploy. Jika auto-deployment aktif, push berikutnya akan men-deploy ulang secara otomatis.
+## Struktur halaman
+- `index.html`: Home, More about Me, Appreciations.
+- `elementary.html`: Elementary, Strategic Plans, Summary of Unit Performance, Appreciation & Shout outs for Teachers, Others (konten belum tersedia, ditampilkan hanya ketika tombolnya diklik).
+- `scope-of-work.html`: Scope of Work, Initiatives (konten belum tersedia, ditampilkan hanya ketika tombolnya diklik), IDP Mentoring, Programs and Events Mentoring, Family Engagement, Others.
+- `professional-development.html`: Professional Development.
 
-## Navigasi
-- Home: More about Me, Appreciations.
-- Elementary: Strategic Plans, Summary of Unit Performance, Appreciation & Shout outs for Teachers, Others.
-- Scope of Work: Initiatives, IDP Mentoring, Programs and Events Mentoring, Family Engagement, Others.
-- Professional Development.
+File HTML submenu lama berfungsi sebagai pengalihan ke section yang sesuai. Navigasi dan foto dapat diklik. Foto diperbesar dalam galeri tanpa caption atau nomor foto. Tombol Escape, panah kiri/kanan, swipe dan klik di luar gambar didukung.
 
-Total 15 halaman. Galeri dapat diperbesar, digeser dengan tombol/keyboard, dan ditutup dengan Escape. Menu mobile dapat dibuka/tutup. Semua gambar berasal dari PDF asli. Tautan eksternal asli dipertahankan; akses Google Drive/Heyzine mengikuti pengaturan pemilik dokumen. Initiatives dan Elementary > Others belum memiliki konten di PDF sehingga halaman menampilkan pemberitahuan, bukan konten rekaan.
+Desain utama memakai SVG vektor dari PDF (termasuk outline judul Missoyi asli), dengan gambar sebagai aset individual dan navigasi HTML. Mode baca adalah pilihan untuk teks yang lebih besar di perangkat kecil. Font tidak disertakan sebagai file terpisah. Pada halaman Professional Development ditambahkan navigasi di bagian atas karena desain asli tidak memiliki menu utama. Initiatives dan Elementary Others hanya placeholder karena tidak ada isi di PDF. Tautan eksternal mengikuti PDF; izin akses dokumen tidak diubah.
 
-## Edit
-Ubah isi halaman HTML masing-masing; ubah tampilan global di `style.css`, interaksi di `script.js`, gambar di `assets/`. Untuk melihat lokal, buka `index.html` atau jalankan `python -m http.server 8000` dan kunjungi `http://localhost:8000`.
-
-## Catatan publikasi
-Portofolio mencakup foto siswa dan dokumentasi internal serta link mentoring. Pastikan izin publikasi dan pengaturan akses dokumen sesuai kebijakan sekolah sebelum deploy publik. Website statis ini tidak memiliki autentikasi atau database.
+## GitHub dan Vercel
+1. Extract ZIP. Upload seluruh isi folder hasil ekstraksi ke root repository, bukan ZIP atau folder pembungkus. Ganti `index.html`, semua file HTML lain, `style.css`, `script.js` dan folder `assets` dengan versi terbaru (jangan hapus file konfigurasi repository yang masih diperlukan).
+Jika mengunggah lewat website GitHub dan batas jumlah file tercapai, unggah root terlebih dahulu lalu folder `assets/photos` dan `assets/visual` secara terpisah; jangan ubah struktur folder.
+2. Commit ke production branch (biasanya `main`).
+3. Jika repository sudah terhubung ke Vercel, commit akan memicu deploy. Jika belum, impor repo ke Vercel; pilih Other, root `./`, build command kosong, output directory default.
+4. Periksa izin publikasi foto siswa dan dokumen internal sebelum publikasi.

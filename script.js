@@ -1,17 +1,14 @@
-'use strict';
-document.documentElement.classList.add('js');
-const toggle=document.querySelector('.nav-toggle'), nav=document.querySelector('#navigation');
-function closeMenu(){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Buka menu');}
-toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Tutup menu':'Buka menu');});
-nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();toggle.focus();}});
-const photos=[...document.querySelectorAll('a.zoom')],dialog=document.querySelector('#lightbox'),large=document.querySelector('#large-photo'),caption=document.querySelector('#photo-caption'),count=document.querySelector('#photo-count'),prev=document.querySelector('#prev-photo'),next=document.querySelector('#next-photo'),close=document.querySelector('#close-photo');
-let current=0,opener=null;
-function show(index){current=(index+photos.length)%photos.length;const a=photos[current];large.src=a.href;large.alt=a.querySelector('img').alt;caption.textContent=a.dataset.caption||large.alt;count.textContent=`${current+1} / ${photos.length}`;prev.disabled=next.disabled=photos.length<2;}
-if(typeof dialog.showModal==='function'){
- photos.forEach((a,i)=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();opener=a;show(i);dialog.showModal();close.focus();}));
- prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));close.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
- dialog.addEventListener('keydown',e=>{if(photos.length>1&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));}});
- dialog.addEventListener('close',()=>{large.removeAttribute('src');opener?.focus();});
-}
+(() => {
+ const dialog=document.querySelector('#lightbox'), large=document.querySelector('#large'), close=document.querySelector('#close'), prev=document.querySelector('#previous'), next=document.querySelector('#next'), mode=document.querySelector('#mode'), quick=document.querySelector('#quick-menu');
+ let active=[],index=0,trigger=null;
+ function update(){const item=active[index];if(!item)return;large.src=item.getAttribute('href');large.alt='';prev.hidden=next.hidden=active.length<2;}
+ function move(step){if(active.length){index=(index+step+active.length)%active.length;update();}}
+ function open(item){const panel=item.closest('.panel');const readable=document.body.classList.contains('read-mode');const source=readable?'.reading [data-photo]':'.artwork [data-photo]';active=Array.from(panel.querySelectorAll(source));index=active.findIndex(a=>a.dataset.photo===item.dataset.photo);if(index<0){active=[item];index=0;}trigger=item;update();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');document.body.classList.add('locked');close.focus();}
+ function shut(){if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');document.body.classList.remove('locked');} }
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-photo]');if(a){e.preventDefault();open(a);return;}if(quick.open&&!e.target.closest('#quick-menu'))quick.open=false;});
+ close.addEventListener('click',shut);prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));dialog.addEventListener('click',e=>{if(e.target===dialog)shut();});dialog.addEventListener('close',()=>{document.body.classList.remove('locked');large.removeAttribute('src');if(trigger&&trigger.matches(':focus-visible'))trigger.focus();});
+ document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}if(e.key==='ArrowRight'){e.preventDefault();move(1);}if(e.key==='Escape'&&typeof dialog.close!=='function')shut();});
+ let touchX=null;dialog.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});dialog.addEventListener('touchend',e=>{if(touchX===null)return;let delta=e.changedTouches[0].clientX-touchX;if(Math.abs(delta)>50)move(delta<0?1:-1);touchX=null;},{passive:true});
+ let isRead=false;try{isRead=sessionStorage.getItem('portfolio-reading')==='true';}catch(e){}function setMode(on,save){document.body.classList.toggle('read-mode',on);mode.textContent=on?'Desain asli':'Mode baca';mode.setAttribute('aria-pressed',String(on));if(save)try{sessionStorage.setItem('portfolio-reading',String(on));}catch(e){}}
+ const scrollState=()=>document.body.classList.toggle("scrolled",window.scrollY>80);window.addEventListener("scroll",scrollState,{passive:true});scrollState();setMode(isRead,false);mode.addEventListener('click',()=>{const panel=Array.from(document.querySelectorAll('.panel')).find(p=>p.getBoundingClientRect().bottom>80);setMode(!document.body.classList.contains('read-mode'),true);if(panel)panel.scrollIntoView({behavior:'instant'});});
+})();
