@@ -12,3 +12,16 @@
  let isRead=false;try{isRead=sessionStorage.getItem('portfolio-reading')==='true';}catch(e){}function setMode(on,save){document.body.classList.toggle('read-mode',on);mode.textContent=on?'Desain asli':'Mode baca';mode.setAttribute('aria-pressed',String(on));if(save)try{sessionStorage.setItem('portfolio-reading',String(on));}catch(e){}}
  const scrollState=()=>document.body.classList.toggle("scrolled",window.scrollY>80);window.addEventListener("scroll",scrollState,{passive:true});scrollState();setMode(isRead,false);mode.addEventListener('click',()=>{const panel=Array.from(document.querySelectorAll('.panel')).find(p=>p.getBoundingClientRect().bottom>80);setMode(!document.body.classList.contains('read-mode'),true);if(panel)panel.scrollIntoView({behavior:'instant'});});
 })();
+
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const panel = entry.target;
+      reveal.unobserve(panel);
+      panel.classList.add('entering');
+      panel.addEventListener('animationend', () => panel.classList.remove('entering'), { once: true });
+    }
+  }, {threshold: 0.02});
+  document.querySelectorAll('.panel').forEach(panel => reveal.observe(panel));
+}

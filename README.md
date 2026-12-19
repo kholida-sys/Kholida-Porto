@@ -5,8 +5,8 @@ Website statis HTML/CSS/JavaScript. Tidak perlu npm atau framework.
 ## Struktur halaman
 - `index.html`: Home, More about Me, Appreciations.
 - `elementary.html`: Elementary, Strategic Plans, Summary of Unit Performance, Appreciation & Shout outs for Teachers, Others (konten belum tersedia, ditampilkan hanya ketika tombolnya diklik).
-- `scope-of-work.html`: Scope of Work, Initiatives (konten belum tersedia, ditampilkan hanya ketika tombolnya diklik), IDP Mentoring, Programs and Events Mentoring, Family Engagement, Others.
-- `professional-development.html`: Professional Development.
+- `scope-of-work.html`: Scope of Work, Initiatives (Brainstorming dan Information Book), IDP Mentoring, Programs and Events Mentoring, Family Engagement, Others.
+- `professional-development.html`: Professional Development, dokumen IDP dan sertifikat.
 
 File HTML submenu lama berfungsi sebagai pengalihan ke section yang sesuai. Navigasi dan foto dapat diklik. Foto diperbesar dalam galeri tanpa caption atau nomor foto. Tombol Escape, panah kiri/kanan, swipe dan klik di luar gambar didukung.
 
