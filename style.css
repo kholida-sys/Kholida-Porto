@@ -5,9 +5,9 @@
 /* Align links with the navigation in the original 1024.5 × 576 artwork. */
 .original { container-type:inline-size }
 .panel-nav {
-  position:absolute; z-index:3; left:18.35%; width:57.3%; top:4%;
+  position:absolute; z-index:3; left:18.35%; width:57.3%; top:1.8%;
   display:grid; grid-template-columns:14% 21% 25% 40%;
-  text-align:center; font-size:1.68cqw; line-height:3.6cqw;
+  text-align:center; font-size:1.68cqw; line-height:3.25cqw;
 }
 .panel-nav a { white-space:nowrap; border-radius:2em }
 .panel-nav a[aria-current] { background:var(--red); color:white }
@@ -30,17 +30,48 @@
     from { opacity:0; transform:scale(.965) }
     to { opacity:1; transform:none }
   }
-  .panel.entering > :is(.original,.reading) { animation:enter-panel .55s cubic-bezier(.2,.75,.25,1) }
+  .panel.entering > :is(.original,.reading), .empty-section:target { animation:enter-panel .55s cubic-bezier(.2,.75,.25,1) }
   dialog[open] #large, .floating details[open] nav { animation:open-photo .25s ease-out }
   .floating { transition:opacity .25s ease }
-  .reading .actions a,.menu-card,.panel-nav a,.certificate,.reading .zoom img {
+  .reading .actions a,.reading .btn,.menu-card,.panel-nav a,.certificate,.reading .zoom img {
     transition:transform .23s ease,box-shadow .23s ease,background-color .23s ease;
   }
   @media(hover:hover) {
-    .reading .actions a:hover,.menu-card:hover,.panel-nav a:hover,.reading .zoom:hover img {
+    .reading .actions a:hover,.reading .btn:hover,.menu-card:hover,.panel-nav a:hover,.reading .zoom:hover img {
       transform:translateY(-2px); box-shadow:0 5px 14px #71002024;
     }
     .certificate:hover { box-shadow:0 5px 18px #37001044 }
     .document-link:hover { background:#ffffff16; box-shadow:0 4px 14px #80002542 }
+  }
+}
+
+/* The original buttons are drawn in the SVG. Animate their matching overlays. */
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes menu-glint {
+    from { background-position:130% center }
+    to { background-position:-30% center }
+  }
+  :is(.hotspot,.reading .btn,.menu-card,.reading .actions a,.panel-nav a) {
+    overflow:hidden;
+  }
+  :is(.reading .btn,.menu-card,.reading .actions a,.panel-nav a) { position:relative; display:inline-block }
+  :is(.hotspot,.reading .btn,.menu-card,.reading .actions a,.panel-nav a)::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(112deg,transparent 40%,#ffffff52 50%,transparent 60%) 130% center / 300% 100% no-repeat;
+  }
+  :is(.hotspot,.reading .btn,.menu-card,.reading .actions a,.panel-nav a):is(:hover,:focus-visible,:active)::after {
+    animation:menu-glint .65s ease-out;
+  }
+  .hotspot { transition:background-color .24s,box-shadow .24s }
+  .hotspot:is(:hover,:focus-visible) {
+    background-color:#ffffff12;
+    box-shadow:0 3px 10px #82002d40, inset 0 0 0 1px #ffffff70;
+  }
+  .hotspot:active { box-shadow:inset 0 2px 8px #49001855 }
+  .entering .hotspot[href^="#"]::after {
+    animation:menu-glint .7s ease-out var(--menu-delay, .12s);
+  }
+  .entering .reading :is(.btn,.menu-card,.actions a) {
+    animation:enter-panel .42s ease-out var(--menu-delay,.1s) backwards;
   }
 }

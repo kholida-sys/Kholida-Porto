@@ -13,15 +13,48 @@
  const scrollState=()=>document.body.classList.toggle("scrolled",window.scrollY>80);window.addEventListener("scroll",scrollState,{passive:true});scrollState();setMode(isRead,false);mode.addEventListener('click',()=>{const panel=Array.from(document.querySelectorAll('.panel')).find(p=>p.getBoundingClientRect().bottom>80);setMode(!document.body.classList.contains('read-mode'),true);if(panel)panel.scrollIntoView({behavior:'instant'});});
 })();
 
+// Repeat on return and when navigating to a panel already in view.
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const panels = document.querySelectorAll('.panel');
+  for (const panel of panels) {
+    for (const selector of ['.hotspot[href^="#"]', '.reading :is(.btn,.menu-card,.actions a)']) {
+      panel.querySelectorAll(selector).forEach((link, i) => {
+        link.style.setProperty('--menu-delay', (100 + 75 * Math.min(i, 5)) + 'ms');
+      });
+    }
+  }
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const panel = entry.target;
-      reveal.unobserve(panel);
-      panel.classList.add('entering');
-      panel.addEventListener('animationend', () => panel.classList.remove('entering'), { once: true });
+      entry.target.classList.toggle('entering', entry.isIntersecting);
     }
-  }, {threshold: 0.02});
-  document.querySelectorAll('.panel').forEach(panel => reveal.observe(panel));
+  }, {rootMargin: '0px 0px -8% 0px'});
+  panels.forEach(panel => reveal.observe(panel));
+
+  let pending, timer;
+  function scheduleArrival() {
+    if (!pending) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const panel = pending;
+      pending = null;
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+      if (panel.getAnimations?.({subtree:true}).some(a => a.animationName === 'enter-panel')) return;
+      panel.classList.remove('entering');
+      void panel.offsetWidth;
+      panel.classList.add('entering');
+    }, 110);
+  }
+  function navigate(hash) {
+    clearTimeout(timer);
+    pending = document.getElementById(hash.slice(1));
+    if (!pending?.matches('.panel')) pending = null;
+    scheduleArrival();
+  }
+  window.addEventListener('hashchange', () => navigate(location.hash));
+  window.addEventListener('scroll', scheduleArrival, {passive:true});
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash) navigate(link.hash);
+  });
 }
